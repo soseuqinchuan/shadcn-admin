@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslation } from 'react-i18next'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -17,44 +18,47 @@ import {
 const items = [
   {
     id: 'recents',
-    label: 'Recents',
+    labelKey: 'settings.recents',
   },
   {
     id: 'home',
-    label: 'Home',
+    labelKey: 'settings.home',
   },
   {
     id: 'applications',
-    label: 'Applications',
+    labelKey: 'settings.applications',
   },
   {
     id: 'desktop',
-    label: 'Desktop',
+    labelKey: 'settings.desktop',
   },
   {
     id: 'downloads',
-    label: 'Downloads',
+    labelKey: 'settings.downloads',
   },
   {
     id: 'documents',
-    label: 'Documents',
+    labelKey: 'settings.documents',
   },
 ] as const
 
-const displayFormSchema = z.object({
-  items: z.array(z.string()).refine((value) => value.some((item) => item), {
-    message: 'You have to select at least one item.',
-  }),
-})
-
-type DisplayFormValues = z.infer<typeof displayFormSchema>
+const createDisplayFormSchema = (t: (key: string) => string) =>
+  z.object({
+    items: z.array(z.string()).refine((value) => value.some((item) => item), {
+      message: t('settings.selectAtLeastOneItem'),
+    }),
+  })
 
 // This can come from your database or API.
-const defaultValues: Partial<DisplayFormValues> = {
+const defaultValues = {
   items: ['recents', 'home'],
 }
 
 export function DisplayForm() {
+  const { t } = useTranslation()
+  const displayFormSchema = createDisplayFormSchema(t)
+  type DisplayFormValues = z.infer<typeof displayFormSchema>
+
   const form = useForm<DisplayFormValues>({
     resolver: zodResolver(displayFormSchema),
     defaultValues,
@@ -72,9 +76,9 @@ export function DisplayForm() {
           render={() => (
             <FormItem>
               <div className='mb-4'>
-                <FormLabel className='text-base'>Sidebar</FormLabel>
+                <FormLabel className='text-base'>{t('settings.sidebar')}</FormLabel>
                 <FormDescription>
-                  Select the items you want to display in the sidebar.
+                  {t('settings.sidebarDescription')}
                 </FormDescription>
               </div>
               {items.map((item) => (
@@ -103,7 +107,7 @@ export function DisplayForm() {
                           />
                         </FormControl>
                         <FormLabel className='font-normal'>
-                          {item.label}
+                          {t(item.labelKey)}
                         </FormLabel>
                       </FormItem>
                     )
@@ -114,7 +118,7 @@ export function DisplayForm() {
             </FormItem>
           )}
         />
-        <Button type='submit'>Update display</Button>
+        <Button type='submit'>{t('settings.updateDisplay')}</Button>
       </form>
     </Form>
   )
